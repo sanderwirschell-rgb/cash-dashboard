@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Social Native · Cash Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2333;
+    --border: #1e2d42;
+    --accent: #00d4a0;
+    --accent2: #3b82f6;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e8f0fe;
+    --muted: #6b7e9a;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Top header bar */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .header-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .header-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(0,212,160,0.12);
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,212,160,0.25);
+  }
+
+  /* Scrollable content */
+  .content {
+    padding: 16px 16px 32px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* HERO CARD - Available Cash */
+  .hero-card {
+    background: linear-gradient(135deg, #0f2a1e 0%, #0d1f35 100%);
+    border: 1px solid rgba(0,212,160,0.2);
+    border-radius: 16px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(0,212,160,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .hero-value {
+    font-family: var(--mono);
+    font-size: 38px;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .hero-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .delta {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .delta.down {
+    background: rgba(239,68,68,0.15);
+    color: #f87171;
+  }
+  .delta.up {
+    background: rgba(0,212,160,0.15);
+    color: var(--accent);
+  }
+  .delta-label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Metric grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    position: relative;
+  }
+  .metric-card.accent-blue {
+    border-color: rgba(59,130,246,0.25);
+    background: linear-gradient(135deg, #0d1a2e 0%, var(--surface) 100%);
+  }
+  .metric-card.accent-amber {
+    border-color: rgba(245,158,11,0.25);
+    background: linear-gradient(135deg, #1f1505 0%, var(--surface) 100%);
+  }
+  .metric-card.accent-green {
+    border-color: rgba(0,212,160,0.15);
+    background: linear-gradient(135deg, #0a1f16 0%, var(--surface) 100%);
+  }
+
+  .metric-icon {
+    font-size: 16px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .metric-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .metric-value {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .metric-value.blue { color: #60a5fa; }
+  .metric-value.amber { color: #fbbf24; }
+  .metric-value.green { color: var(--accent); }
+  .metric-value.red { color: #f87171; }
+
+  .metric-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-family: var(--mono);
+  }
+
+  /* Spend breakdown */
+  .spend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .spend-row:last-child { margin-bottom: 0; }
+  .spend-name {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .spend-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .spend-amount {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #f87171;
+    font-weight: 500;
+  }
+
+  /* Bar indicator */
+  .bar-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), #00a8ff);
+    transition: width 1s ease;
+  }
+
+  /* Month tabs */
+  .month-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .month-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  /* Footer note */
+  .footer-note {
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+
+  /* Pulse dot */
+  .pulse-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+    vertical-align: middle;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.4; transform:scale(0.8); }
+  }
+
+  /* Staggered entrance */
+  .fade-in {
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.10s; }
+  .delay-3 { animation-delay: 0.15s; }
+  .delay-4 { animation-delay: 0.20s; }
+  .delay-5 { animation-delay: 0.25s; }
+  .delay-6 { animation-delay: 0.30s; }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-brand">Social Native</div>
+    <div class="header-date">Cash Forecast · Feb 2026</div>
+  </div>
+  <div class="header-tag"><span class="pulse-dot"></span>Live</div>
+</div>
+
+<div class="content">
+
+  <!-- Month selector -->
+  <div class="month-tabs">
+    <button class="tab" onclick="switchMonth('jan')">Jan 2026</button>
+    <button class="tab active" onclick="switchMonth('feb')">Feb 2026</button>
+    <button class="tab" onclick="switchMonth('mar')">Mar 2026</button>
+    <button class="tab" onclick="switchMonth('apr')">Apr 2026</button>
+  </div>
+
+  <!-- HERO: Available Cash -->
+  <div class="section-label">💰 Available Cash</div>
+  <div class="hero-card fade-in">
+    <div class="hero-label">Cash &amp; Cash Equivalents</div>
+    <div class="hero-value" id="hero-cash">$15.2M</div>
+    <div class="hero-sub">
+      <span class="delta down" id="hero-delta">▼ $276.6K</span>
+      <span class="delta-label" id="hero-delta-label">vs prior month</span>
+    </div>
+    <div class="bar-wrap" style="margin-top:14px;">
+      <div class="bar-fill" id="hero-bar" style="width: 72%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:4px;">
+      <span style="font-size:9px;color:var(--muted);font-family:var(--mono)">$0</span>
+      <span style="font-size:9px;color:var(--muted);font-family:var(--mono)" id="bar-goal">Target: $21M</span>
+    </div>
+  </div>
+
+  <!-- AR & Collections -->
+  <div class="section-label delay-1 fade-in">📊 AR &amp; Collections</div>
+  <div class="grid-2 fade-in delay-2">
+    <div class="metric-card accent-blue">
+      <span class="metric-icon">🧾</span>
+      <div class="metric-label">AR Balance</div>
+      <div class="metric-value blue" id="ar-balance">$624K</div>
+      <div class="metric-sub" id="ar-sub">+$577K vs Jan</div>
+    </div>
+    <div class="metric-card accent-green">
+      <span class="metric-icon">⬇️</span>
+      <div class="metric-label">Collections</div>
+      <div class="metric-value green" id="collections">$240K</div>
+      <div class="metric-sub" id="coll-sub">received this month</div>
+    </div>
+  </div>
+
+  <!-- Billings & Net Flow -->
+  <div class="section-label fade-in delay-3">📈 Billings &amp; Cash Flow</div>
+  <div class="grid-2 fade-in delay-3">
+    <div class="metric-card accent-green">
+      <span class="metric-icon">📤</span>
+      <div class="metric-label">Billings</div>
+      <div class="metric-value green" id="billings">$816K</div>
+      <div class="metric-sub" id="bill-sub">invoiced this month</div>
+    </div>
+    <div class="metric-card accent-amber">
+      <span class="metric-icon">🔄</span>
+      <div class="metric-label">Net Cash Flow</div>
+      <div class="metric-value red" id="net-flow">-$277K</div>
+      <div class="metric-sub" id="flow-sub">month over month</div>
+    </div>
+  </div>
+
+  <!-- Cash Inflow vs Spend -->
+  <div class="section-label fade-in delay-4">⚡ Inflow vs. Spend</div>
+  <div class="grid-2 fade-in delay-4">
+    <div class="metric-card accent-green">
+      <span class="metric-icon">📥</span>
+      <div class="metric-label">Total Inflow</div>
+      <div class="metric-value green" id="inflow">$290K</div>
+      <div class="metric-sub">incl. interest</div>
+    </div>
+    <div class="metric-card" style="border-color:rgba(239,68,68,0.2);background:linear-gradient(135deg,#1f0a0a 0%,var(--surface) 100%)">
+      <span class="metric-icon">💸</span>
+      <div class="metric-label">Total Spend</div>
+      <div class="metric-value red" id="spend">$566K</div>
+      <div class="metric-sub">all disbursements</div>
+    </div>
+  </div>
+
+  <!-- Spend Breakdown -->
+  <div class="section-label fade-in delay-5">🔍 Spend Breakdown</div>
+  <div id="spend-breakdown" class="fade-in delay-5">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- Update instructions -->
+  <div class="footer-note fade-in delay-6">
+    Last updated: Feb 23, 2026 &nbsp;·&nbsp; Update numbers in the fields above weekly
+  </div>
+
+</div>
+
+<script>
+const data = {
+  jan: {
+    cash: 15431766, cashDelta: 170156, cashDeltaDir: 'up',
+    arBalance: 47572, arVsPrior: -576771,
+    collections: 523399,
+    billings: 327177,
+    netFlow: 170156,
+    inflow: 573484,
+    spend: 403328,
+    spendBreakdown: [
+      { name: 'Payroll & Benefits', amount: 174241, color: '#ef4444' },
+      { name: 'Contractors', amount: 93591, color: '#f97316' },
+      { name: 'Amex', amount: 66529, color: '#f59e0b' },
+      { name: 'Creator Payments', amount: 50484, color: '#a78bfa' },
+      { name: 'Rippling CC', amount: 15578, color: '#60a5fa' },
+      { name: 'Other', amount: 2905, color: '#6b7280' },
+    ]
+  },
+  feb: {
+    cash: 15155150, cashDelta: -276616, cashDeltaDir: 'down',
+    arBalance: 624343, arVsPrior: 576771,
+    collections: 239550,
+    billings: 816321,
+    netFlow: -276616,
+    inflow: 289635,
+    spend: 566251,
+    spendBreakdown: [
+      { name: 'Payroll & Benefits', amount: 156319, color: '#ef4444' },
+      { name: 'Contractors', amount: 123159, color: '#f97316' },
+      { name: 'Other Payments', amount: 132179, color: '#6b7280' },
+      { name: 'Amex', amount: 57713, color: '#f59e0b' },
+      { name: 'Creator Payments', amount: 49474, color: '#a78bfa' },
+      { name: 'Software Vendors', amount: 33678, color: '#60a5fa' },
+    ]
+  },
+  mar: {
+    cash: 15261742, cashDelta: 106592, cashDeltaDir: 'up',
+    arBalance: 350116, arVsPrior: -274227,
+    collections: 511925,
+    billings: 237698,
+    netFlow: 106592,
+    inflow: 562010,
+    spend: 455418,
+    spendBreakdown: [
+      { name: 'Payroll & Benefits', amount: 157728, color: '#ef4444' },
+      { name: 'Contractors', amount: 114690, color: '#f97316' },
+      { name: 'Amex', amount: 70000, color: '#f59e0b' },
+      { name: 'Creator Payments', amount: 60000, color: '#a78bfa' },
+      { name: 'Other', amount: 38000, color: '#6b7280' },
+      { name: 'Rippling CC', amount: 10000, color: '#60a5fa' },
+    ]
+  },
+  apr: {
+    cash: 15169614, cashDelta: -92128, cashDeltaDir: 'down',
+    arBalance: 448058, arVsPrior: 97942,
+    collections: null,
+    billings: null,
+    netFlow: -92128,
+    inflow: null,
+    spend: null,
+    spendBreakdown: []
+  }
+};
+
+const fmt = (n, compact=true) => {
+  if (n === null || n === undefined) return '—';
+  const abs = Math.abs(n);
+  if (compact) {
+    if (abs >= 1000000) return (n < 0 ? '-' : '') + '$' + (abs/1000000).toFixed(1) + 'M';
+    if (abs >= 1000) return (n < 0 ? '-' : '') + '$' + Math.round(abs/1000) + 'K';
+  }
+  return (n < 0 ? '-$' : '$') + abs.toLocaleString('en-US', {maximumFractionDigits:0});
+};
+
+function switchMonth(m) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  render(m);
+}
+
+function render(m) {
+  const d = data[m];
+  const monthNames = { jan:'Jan', feb:'Feb', mar:'Mar', apr:'Apr' };
+
+  // Hero cash
+  document.getElementById('hero-cash').textContent = fmt(d.cash);
+  const delta = d.cashDelta;
+  const deltaEl = document.getElementById('hero-delta');
+  if (delta < 0) {
+    deltaEl.textContent = '▼ ' + fmt(Math.abs(delta));
+    deltaEl.className = 'delta down';
+  } else {
+    deltaEl.textContent = '▲ ' + fmt(delta);
+    deltaEl.className = 'delta up';
+  }
+  const pct = Math.min(100, (d.cash / 21000000) * 100);
+  document.getElementById('hero-bar').style.width = pct + '%';
+
+  // AR
+  document.getElementById('ar-balance').textContent = fmt(d.arBalance);
+  const arVs = d.arVsPrior;
+  document.getElementById('ar-sub').textContent =
+    (arVs >= 0 ? '+' : '') + fmt(arVs) + ' vs prior mo';
+  document.getElementById('ar-sub').style.color = arVs >= 0 ? 'var(--accent)' : '#f87171';
+
+  // Collections
+  document.getElementById('collections').textContent = d.collections ? fmt(d.collections) : '—';
+
+  // Billings
+  document.getElementById('billings').textContent = d.billings ? fmt(d.billings) : '—';
+
+  // Net flow
+  const nf = d.netFlow;
+  const nfEl = document.getElementById('net-flow');
+  nfEl.textContent = (nf >= 0 ? '+' : '') + fmt(nf);
+  nfEl.className = 'metric-value ' + (nf >= 0 ? 'green' : 'red');
+
+  // Inflow / spend
+  document.getElementById('inflow').textContent = d.inflow ? fmt(d.inflow) : '—';
+  document.getElementById('spend').textContent = d.spend ? fmt(d.spend) : '—';
+
+  // Spend breakdown
+  const bp = document.getElementById('spend-breakdown');
+  if (!d.spendBreakdown.length) {
+    bp.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px;">Forecast data pending</div>';
+    return;
+  }
+  const total = d.spendBreakdown.reduce((s,r) => s + r.amount, 0);
+  bp.innerHTML = d.spendBreakdown.map(r => `
+    <div class="spend-row">
+      <div class="spend-name">
+        <div class="spend-dot" style="background:${r.color}"></div>
+        ${r.name}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+        <span class="spend-amount">${fmt(r.amount)}</span>
+        <div style="width:60px;height:3px;background:var(--surface2);border-radius:2px;">
+          <div style="height:100%;width:${Math.round(r.amount/total*100)}%;background:${r.color};border-radius:2px;opacity:0.7;"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+render('feb');
+</script>
+</body>
+</html>
